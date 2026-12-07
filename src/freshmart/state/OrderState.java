@@ -12,5 +12,6 @@ public interface OrderState {
 
     String getStatusName();
 
-    boolean canCancel();
+    // a cancelled order has nothing to pay
+    boolean isBillable();
 }

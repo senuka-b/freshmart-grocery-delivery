@@ -25,7 +25,7 @@ public class DeliveredState implements OrderState {
     }
 
     @Override
-    public boolean canCancel() {
-        return false;
+    public boolean isBillable() {
+        return true;
     }
 }

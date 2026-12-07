@@ -6,6 +6,7 @@ import freshmart.model.Category;
 import freshmart.model.Customer;
 import freshmart.model.Order;
 import freshmart.model.TimeSlot;
+import freshmart.observer.EmailNotifier;
 import freshmart.observer.SmsNotifier;
 import freshmart.service.BillingService;
 import freshmart.service.CustomerService;
@@ -16,7 +17,6 @@ import freshmart.ui.ConsoleInput;
 import freshmart.ui.MainMenu;
 import freshmart.util.Money;
 
-import java.io.PrintStream;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.Duration;
@@ -26,22 +26,20 @@ public class FreshMartApp {
         Clock clock = Clock.systemDefaultZone();
         ProductCatalogue catalogue = new ProductCatalogue();
         CustomerService customerService = new CustomerService();
-        OrderService orderService = new OrderService(clock, new SmsNotifier());
+        OrderService orderService = new OrderService(clock);
         BillingService billingService = new BillingService(clock);
         Administrator admin = new Administrator("admin", "admin123", "FreshMart Administrator",
                 "admin@freshmart.lk", "0112345678");
 
-        // the seed orders send notifications too, so keep them off the screen
-        PrintStream screen = System.out;
-        System.setOut(new PrintStream(PrintStream.nullOutputStream()));
         try {
             loadSampleData(clock, catalogue, customerService, orderService);
         } catch (OrderException e) {
-            System.setOut(screen);
             System.out.println("Could not load sample data: " + e.getMessage());
             return;
         }
-        System.setOut(screen);
+        // printing notifiers are added after the seed orders so the start-up screen stays clean
+        orderService.addNotifier(new EmailNotifier());
+        orderService.addNotifier(new SmsNotifier());
 
         System.out.println("FreshMart Grocery Delivery System");
         new MainMenu(new ConsoleInput(), admin, customerService, catalogue, orderService, billingService).run();

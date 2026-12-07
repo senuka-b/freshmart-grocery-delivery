@@ -4,7 +4,7 @@ import freshmart.builder.OrderBuilder;
 import freshmart.model.Customer;
 import freshmart.model.Order;
 import freshmart.model.OrderLine;
-import freshmart.observer.SmsNotifier;
+import freshmart.observer.OrderObserver;
 
 import java.time.Clock;
 import java.time.LocalDate;
@@ -18,14 +18,13 @@ public class OrderService {
     private static final int FIRST_ORDER_NUMBER = 1001;
 
     private final Clock clock;
-    private final SmsNotifier smsNotifier;
+    private final List<OrderObserver> notifiers = new ArrayList<>();
     private final Map<String, Order> orders = new LinkedHashMap<>();
     // history per customer NIC
     private final Map<String, List<Order>> history = new HashMap<>();
 
-    public OrderService(Clock clock, SmsNotifier smsNotifier) {
+    public OrderService(Clock clock) {
         this.clock = clock;
-        this.smsNotifier = smsNotifier;
     }
 
     public LocalDate today() {
@@ -46,10 +45,20 @@ public class OrderService {
             line.getProduct().reduceStock(line.getQuantity());
         }
         order.attach(order.getCustomer());
-        order.attach(smsNotifier);
+        for (OrderObserver notifier : notifiers) {
+            order.attach(notifier);
+        }
         orders.put(order.getOrderId(), order);
         history.computeIfAbsent(order.getCustomer().getNic(), nic -> new ArrayList<>()).add(order);
         order.notifyObservers(null, order.getStatus());
+    }
+
+    // also reaches orders that already exist, so the sample orders can be seeded quietly first
+    public void addNotifier(OrderObserver notifier) {
+        notifiers.add(notifier);
+        for (Order order : orders.values()) {
+            order.attach(notifier);
+        }
     }
 
     public Order findOrder(String orderId) throws OrderException {

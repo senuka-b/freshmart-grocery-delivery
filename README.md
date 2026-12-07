@@ -8,10 +8,11 @@ Console application for CI6115 Programming III coursework 2. Written in plain Ja
 
 ## Compile and run
 
+Open a terminal in the project folder (`FreshMart` in the zip, `freshmart-grocery-delivery` when cloned from GitHub), the one that contains `src`.
+
 Linux / macOS:
 
 ```
-cd FreshMart
 javac -d out $(find src -name "*.java")
 java -cp out freshmart.FreshMartApp
 ```
@@ -19,7 +20,6 @@ java -cp out freshmart.FreshMartApp
 Windows (PowerShell):
 
 ```
-cd FreshMart
 javac -d out (Get-ChildItem -Recurse src -Filter *.java).FullName
 java -cp out freshmart.FreshMartApp
 ```

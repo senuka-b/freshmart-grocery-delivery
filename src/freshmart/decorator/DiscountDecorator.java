@@ -12,22 +12,16 @@ import java.util.Map;
 public class DiscountDecorator extends BillDecorator {
     public static final BigDecimal DISCOUNT_THRESHOLD = Money.of("10000");
 
-    private final Map<Category, BigDecimal> subtotals;
     private final Map<Category, BigDecimal> discounts = new EnumMap<>(Category.class);
 
-    public DiscountDecorator(Bill inner, Map<Category, BigDecimal> subtotals) {
+    public DiscountDecorator(Bill inner) {
         super(inner);
-        this.subtotals = subtotals;
         // must be more than the threshold, exactly 10,000 gets nothing
         if (inner.getAmount().compareTo(DISCOUNT_THRESHOLD) > 0) {
-            for (Map.Entry<Category, BigDecimal> entry : subtotals.entrySet()) {
+            for (Map.Entry<Category, BigDecimal> entry : inner.getCategoryAmounts().entrySet()) {
                 discounts.put(entry.getKey(), entry.getKey().getPricing().calculateDiscount(entry.getValue()));
             }
         }
-    }
-
-    public Map<Category, BigDecimal> getDiscounts() {
-        return discounts;
     }
 
     // negative, because it reduces the bill
@@ -38,6 +32,15 @@ public class DiscountDecorator extends BillDecorator {
             total = total.add(discount);
         }
         return Money.round(total).negate();
+    }
+
+    @Override
+    public Map<Category, BigDecimal> getCategoryAmounts() {
+        Map<Category, BigDecimal> amounts = new EnumMap<>(Category.class);
+        for (Map.Entry<Category, BigDecimal> entry : inner.getCategoryAmounts().entrySet()) {
+            amounts.put(entry.getKey(), entry.getValue().subtract(discounts.getOrDefault(entry.getKey(), BigDecimal.ZERO)));
+        }
+        return amounts;
     }
 
     @Override
@@ -52,7 +55,7 @@ public class DiscountDecorator extends BillDecorator {
             Category category = entry.getKey();
             String rate = Money.percent(category.getPricing().getDiscountRate());
             lines.add(Money.minusLine("Discount " + category.getDisplayName() + " " + rate + " of "
-                    + Money.format(subtotals.get(category)), entry.getValue()));
+                    + Money.format(inner.getCategoryAmounts().get(category)), entry.getValue()));
         }
         return lines;
     }

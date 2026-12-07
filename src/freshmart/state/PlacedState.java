@@ -27,7 +27,7 @@ public class PlacedState implements OrderState {
     }
 
     @Override
-    public boolean canCancel() {
+    public boolean isBillable() {
         return true;
     }
 }

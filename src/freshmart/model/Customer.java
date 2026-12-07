@@ -36,8 +36,6 @@ public class Customer extends User implements OrderObserver {
 
     @Override
     public void orderStatusChanged(Order order, String oldStatus, String newStatus) {
-        String message = order.describeChange(oldStatus, newStatus);
-        inbox.add(message);
-        System.out.println("  [Email to " + getEmail() + "] " + message);
+        inbox.add(order.describeChange(oldStatus, newStatus));
     }
 }

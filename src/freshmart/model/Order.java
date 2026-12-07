@@ -59,8 +59,8 @@ public class Order implements OrderSubject {
         return state.getStatusName();
     }
 
-    public boolean canCancel() {
-        return state.canCancel();
+    public boolean isBillable() {
+        return state.isBillable();
     }
 
     public BigDecimal getProductTotal() {

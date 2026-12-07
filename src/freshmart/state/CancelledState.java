@@ -25,7 +25,7 @@ public class CancelledState implements OrderState {
     }
 
     @Override
-    public boolean canCancel() {
+    public boolean isBillable() {
         return false;
     }
 }

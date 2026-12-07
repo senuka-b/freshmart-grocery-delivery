@@ -180,6 +180,10 @@ public class CustomerMenu extends Menu {
         if (order.getCustomer() != customer) {
             throw new OrderException("No order with ID " + orderId + " in your history.");
         }
+        if (!order.isBillable()) {
+            throw new OrderException("Order " + order.getOrderId() + " is " + order.getStatus()
+                    + ", so there is nothing to pay.");
+        }
         Display.printInvoice(billingService.createInvoice(order));
     }
 

@@ -1,8 +1,11 @@
 package freshmart.decorator;
 
+import freshmart.model.Category;
+
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 public abstract class BillDecorator implements Bill {
     protected final Bill inner;
@@ -19,6 +22,12 @@ public abstract class BillDecorator implements Bill {
     @Override
     public BigDecimal getAmount() {
         return inner.getAmount().add(getAdjustment());
+    }
+
+    // layers that don't change the categories just pass them on
+    @Override
+    public Map<Category, BigDecimal> getCategoryAmounts() {
+        return inner.getCategoryAmounts();
     }
 
     @Override

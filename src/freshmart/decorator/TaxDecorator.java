@@ -10,17 +10,13 @@ import java.util.List;
 import java.util.Map;
 
 public class TaxDecorator extends BillDecorator {
-    private final Map<Category, BigDecimal> taxableAmounts = new EnumMap<>(Category.class);
     private final Map<Category, BigDecimal> taxes = new EnumMap<>(Category.class);
 
-    public TaxDecorator(Bill inner, Map<Category, BigDecimal> subtotals, Map<Category, BigDecimal> discounts) {
+    public TaxDecorator(Bill inner) {
         super(inner);
-        for (Map.Entry<Category, BigDecimal> entry : subtotals.entrySet()) {
-            Category category = entry.getKey();
-            // tax is on the category value after its discount, the delivery fee is not taxed
-            BigDecimal taxable = entry.getValue().subtract(discounts.getOrDefault(category, BigDecimal.ZERO));
-            taxableAmounts.put(category, taxable);
-            taxes.put(category, category.getPricing().calculateTax(taxable));
+        // tax is on each category's value after discount, the delivery fee is not taxed
+        for (Map.Entry<Category, BigDecimal> entry : inner.getCategoryAmounts().entrySet()) {
+            taxes.put(entry.getKey(), entry.getKey().getPricing().calculateTax(entry.getValue()));
         }
     }
 
@@ -40,7 +36,7 @@ public class TaxDecorator extends BillDecorator {
             Category category = entry.getKey();
             String rate = Money.percent(category.getPricing().getTaxRate());
             lines.add(Money.plusLine("Tax " + category.getDisplayName() + " " + rate + " of "
-                    + Money.format(taxableAmounts.get(category)), entry.getValue()));
+                    + Money.format(inner.getCategoryAmounts().get(category)), entry.getValue()));
         }
         return lines;
     }
