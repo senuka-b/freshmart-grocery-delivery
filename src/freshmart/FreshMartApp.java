@@ -4,13 +4,13 @@ import freshmart.builder.OrderBuilder;
 import freshmart.model.Administrator;
 import freshmart.model.Category;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
 import freshmart.model.TimeSlot;
 import freshmart.observer.EmailNotifier;
 import freshmart.observer.SmsNotifier;
 import freshmart.service.BillingService;
 import freshmart.service.CustomerService;
-import freshmart.service.OrderException;
 import freshmart.service.OrderService;
 import freshmart.service.ProductCatalogue;
 import freshmart.ui.ConsoleInput;
@@ -33,7 +33,7 @@ public class FreshMartApp {
 
         try {
             loadSampleData(clock, catalogue, customerService, orderService);
-        } catch (OrderException e) {
+        } catch (FreshMartException e) {
             System.out.println("Could not load sample data: " + e.getMessage());
             return;
         }
@@ -46,7 +46,7 @@ public class FreshMartApp {
     }
 
     private static void loadSampleData(Clock clock, ProductCatalogue catalogue, CustomerService customerService,
-                                       OrderService orderService) throws OrderException {
+                                       OrderService orderService) throws FreshMartException {
         catalogue.add("Carrots 1kg", Category.VEGETABLES, Money.of("480"), 40);
         catalogue.add("Leeks 500g", Category.VEGETABLES, Money.of("260"), 25);
         catalogue.add("Green Chillies 250g", Category.VEGETABLES, Money.of("220"), 6);

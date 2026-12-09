@@ -1,7 +1,7 @@
 package freshmart.state;
 
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
-import freshmart.service.OrderException;
 
 public class PlacedState implements OrderState {
     @Override
@@ -10,8 +10,8 @@ public class PlacedState implements OrderState {
     }
 
     @Override
-    public void deliver(Order order) throws OrderException {
-        throw new OrderException("Order " + order.getOrderId()
+    public void deliver(Order order) throws FreshMartException {
+        throw new FreshMartException("Order " + order.getOrderId()
                 + " is still Placed, so it can't be delivered. Dispatch it first.");
     }
 

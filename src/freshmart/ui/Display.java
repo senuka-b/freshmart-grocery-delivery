@@ -2,11 +2,11 @@ package freshmart.ui;
 
 import freshmart.model.Category;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.model.Invoice;
 import freshmart.model.Order;
 import freshmart.model.OrderLine;
 import freshmart.model.Product;
-import freshmart.service.OrderException;
 import freshmart.strategy.PricingStrategy;
 import freshmart.util.Money;
 
@@ -25,7 +25,7 @@ public final class Display {
     private Display() {
     }
 
-    public static void printProblems(OrderException e) {
+    public static void printProblems(FreshMartException e) {
         System.out.println();
         for (String message : e.getMessages()) {
             System.out.println("  [!] " + message);

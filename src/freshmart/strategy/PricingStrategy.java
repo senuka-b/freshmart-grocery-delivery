@@ -20,4 +20,12 @@ public interface PricingStrategy {
     default BigDecimal calculateTax(BigDecimal amount) {
         return Money.round(amount.multiply(getTaxRate()));
     }
+
+    default boolean acceptsTotal(BigDecimal orderTotal) {
+        return orderTotal.compareTo(getMinimumOrderValue()) >= 0;
+    }
+
+    default BigDecimal deliveryFeeFor(BigDecimal categoryAmount) {
+        return getDeliveryFee();
+    }
 }

@@ -1,6 +1,7 @@
 package freshmart.service;
 
 import freshmart.model.Category;
+import freshmart.model.FreshMartException;
 import freshmart.model.Product;
 import freshmart.model.StockStatus;
 
@@ -20,7 +21,7 @@ public class ProductCatalogue {
     private final Map<String, Product> products = new LinkedHashMap<>();
     private int nextNumber = 1;
 
-    public Product add(String name, Category category, BigDecimal unitPrice, int stockQuantity) throws OrderException {
+    public Product add(String name, Category category, BigDecimal unitPrice, int stockQuantity) throws FreshMartException {
         checkDetails(name, unitPrice, stockQuantity);
         String productId = String.format("P%03d", nextNumber++);
         Product product = new Product(productId, name.trim(), category, unitPrice, stockQuantity);
@@ -28,22 +29,22 @@ public class ProductCatalogue {
         return product;
     }
 
-    public void update(Product product, String name, Category category, BigDecimal unitPrice) throws OrderException {
+    public void update(Product product, String name, Category category, BigDecimal unitPrice) throws FreshMartException {
         checkDetails(name, unitPrice, 0);
         product.setName(name.trim());
         product.setCategory(category);
         product.setUnitPrice(unitPrice);
     }
 
-    public void remove(String productId) throws OrderException {
+    public void remove(String productId) throws FreshMartException {
         if (products.remove(productId.toUpperCase()) == null) {
-            throw new OrderException("No product with ID " + productId + ".");
+            throw new FreshMartException("No product with ID " + productId + ".");
         }
     }
 
-    public void updateStock(Product product, int quantity) throws OrderException {
+    public void updateStock(Product product, int quantity) throws FreshMartException {
         if (quantity < 0) {
-            throw new OrderException("Stock quantity can't be negative.");
+            throw new FreshMartException("Stock quantity can't be negative.");
         }
         product.setStockQuantity(quantity);
     }
@@ -87,7 +88,7 @@ public class ProductCatalogue {
         return grouped;
     }
 
-    private void checkDetails(String name, BigDecimal unitPrice, int stockQuantity) throws OrderException {
+    private void checkDetails(String name, BigDecimal unitPrice, int stockQuantity) throws FreshMartException {
         List<String> problems = new ArrayList<>();
         if (name == null || name.isBlank()) {
             problems.add("Product name can't be empty.");
@@ -99,7 +100,7 @@ public class ProductCatalogue {
             problems.add("Stock quantity can't be negative.");
         }
         if (!problems.isEmpty()) {
-            throw new OrderException(problems);
+            throw new FreshMartException(problems);
         }
     }
 }

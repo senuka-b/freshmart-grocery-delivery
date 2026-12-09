@@ -1,6 +1,6 @@
 package freshmart.ui;
 
-import freshmart.service.OrderException;
+import freshmart.model.FreshMartException;
 
 // template method: run() loops, subclasses only fill in handleOption
 public abstract class Menu {
@@ -20,7 +20,7 @@ public abstract class Menu {
     protected abstract String getBackLabel();
 
     // returns false when the user picks 0
-    protected abstract boolean handleOption(int option) throws OrderException;
+    protected abstract boolean handleOption(int option) throws FreshMartException;
 
     public final void run() {
         boolean running = true;
@@ -30,7 +30,7 @@ public abstract class Menu {
             int option = input.readInt("Choose an option: ", 0, getOptions().length);
             try {
                 running = handleOption(option);
-            } catch (OrderException e) {
+            } catch (FreshMartException e) {
                 Display.printProblems(e);
             }
         }

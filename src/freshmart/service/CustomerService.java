@@ -1,6 +1,7 @@
 package freshmart.service;
 
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +20,7 @@ public class CustomerService {
     private final Map<String, Customer> customers = new HashMap<>();
 
     public Customer register(String nic, String name, String contact, String address, String email)
-            throws OrderException {
+            throws FreshMartException {
         String cleanNic = nic.trim().toUpperCase();
         List<String> problems = checkDetails(name, contact, address, email);
         if (!NIC_PATTERN.matcher(cleanNic).matches()) {
@@ -28,7 +29,7 @@ public class CustomerService {
             problems.add("A customer with NIC " + cleanNic + " is already registered.");
         }
         if (!problems.isEmpty()) {
-            throw new OrderException(problems);
+            throw new FreshMartException(problems);
         }
         Customer customer = new Customer(cleanNic, name.trim(), contact.trim(), address.trim(), email.trim());
         customers.put(cleanNic, customer);
@@ -36,10 +37,10 @@ public class CustomerService {
     }
 
     public void update(Customer customer, String name, String contact, String address, String email)
-            throws OrderException {
+            throws FreshMartException {
         List<String> problems = checkDetails(name, contact, address, email);
         if (!problems.isEmpty()) {
-            throw new OrderException(problems);
+            throw new FreshMartException(problems);
         }
         customer.setName(name.trim());
         customer.setContact(contact.trim());
@@ -63,7 +64,7 @@ public class CustomerService {
             problems.add("Delivery address can't be empty.");
         }
         if (!EMAIL_PATTERN.matcher(email.trim()).matches()) {
-            problems.add("Email address is not valid (example: name@mail.com).");
+            problems.add("Please enter an email address like name@mail.com.");
         }
         return problems;
     }

@@ -2,12 +2,13 @@ package freshmart.builder;
 
 import freshmart.model.Category;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
 import freshmart.model.OrderLine;
 import freshmart.model.Product;
 import freshmart.model.TimeSlot;
-import freshmart.service.OrderException;
 import freshmart.state.PlacedState;
+import freshmart.strategy.PricingStrategy;
 import freshmart.util.Money;
 
 import java.math.BigDecimal;
@@ -55,7 +56,7 @@ public class OrderBuilder {
     }
 
     // checks every rule and reports all the broken ones together
-    public Order build() throws OrderException {
+    public Order build() throws FreshMartException {
         List<String> problems = new ArrayList<>();
         LocalDate today = LocalDate.now(clock);
 
@@ -89,7 +90,7 @@ public class OrderBuilder {
         checkMinimumValue(lines, problems);
 
         if (!problems.isEmpty()) {
-            throw new OrderException(problems);
+            throw new FreshMartException(problems);
         }
 
         Order order = new Order(orderId, customer, lines, deliveryDate, timeSlot, today);
@@ -116,17 +117,20 @@ public class OrderBuilder {
             return;
         }
         BigDecimal total = BigDecimal.ZERO;
+        for (OrderLine line : lines) {
+            total = total.add(line.getLineTotal());
+        }
         BigDecimal required = BigDecimal.ZERO;
         Category strictest = null;
         for (OrderLine line : lines) {
-            total = total.add(line.getLineTotal());
-            BigDecimal minimum = line.getCategory().getPricing().getMinimumOrderValue();
-            if (strictest == null || minimum.compareTo(required) > 0) {
+            PricingStrategy pricing = line.getCategory().getPricing();
+            BigDecimal minimum = pricing.getMinimumOrderValue();
+            if (!pricing.acceptsTotal(total) && (strictest == null || minimum.compareTo(required) > 0)) {
                 required = minimum;
                 strictest = line.getCategory();
             }
         }
-        if (total.compareTo(required) < 0) {
+        if (strictest != null) {
             problems.add("Product total " + Money.format(total) + " is below the minimum order value of "
                     + Money.format(required) + " (" + strictest.getDisplayName() + ").");
         }

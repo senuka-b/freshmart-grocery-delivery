@@ -5,6 +5,7 @@ import freshmart.model.OrderLine;
 import freshmart.util.Money;
 
 import java.math.BigDecimal;
+import java.util.Collections;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
@@ -29,7 +30,7 @@ public class ProductTotalBill implements Bill {
 
     @Override
     public Map<Category, BigDecimal> getCategoryAmounts() {
-        return categoryAmounts;
+        return Collections.unmodifiableMap(categoryAmounts);
     }
 
     @Override

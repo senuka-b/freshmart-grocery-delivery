@@ -2,9 +2,9 @@ package freshmart.ui;
 
 import freshmart.model.Administrator;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.service.BillingService;
 import freshmart.service.CustomerService;
-import freshmart.service.OrderException;
 import freshmart.service.OrderService;
 import freshmart.service.ProductCatalogue;
 
@@ -41,7 +41,7 @@ public class MainMenu extends Menu {
     }
 
     @Override
-    protected boolean handleOption(int option) throws OrderException {
+    protected boolean handleOption(int option) throws FreshMartException {
         switch (option) {
             case 1 -> adminLogin();
             case 2 -> customerLogin();
@@ -58,7 +58,7 @@ public class MainMenu extends Menu {
         String username = input.readText("Username: ");
         String password = input.readPassword("Password: ");
         if (!admin.checkLogin(username, password)) {
-            System.out.println("\n  [!] Wrong username or password.");
+            System.out.println("\n  [!] That username and password don't match.");
             return;
         }
         new AdminMenu(input, catalogue, orderService).run();
@@ -74,7 +74,7 @@ public class MainMenu extends Menu {
         new CustomerMenu(input, customer, customerService, catalogue, orderService, billingService).run();
     }
 
-    private void register() throws OrderException {
+    private void register() throws FreshMartException {
         String nic = input.readText("NIC (old 123456789V or new 12 digits): ");
         String name = input.readText("Full name: ");
         String contact = input.readText("Contact number (10 digits): ");

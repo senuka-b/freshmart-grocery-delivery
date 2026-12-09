@@ -2,7 +2,6 @@ package freshmart.model;
 
 import freshmart.observer.OrderObserver;
 import freshmart.observer.OrderSubject;
-import freshmart.service.OrderException;
 import freshmart.state.OrderState;
 import freshmart.util.Money;
 
@@ -76,15 +75,15 @@ public class Order implements OrderSubject {
         this.state = initialState;
     }
 
-    public void dispatch() throws OrderException {
+    public void dispatch() throws FreshMartException {
         state.dispatch(this);
     }
 
-    public void deliver() throws OrderException {
+    public void deliver() throws FreshMartException {
         state.deliver(this);
     }
 
-    public void cancel() throws OrderException {
+    public void cancel() throws FreshMartException {
         state.cancel(this);
     }
 

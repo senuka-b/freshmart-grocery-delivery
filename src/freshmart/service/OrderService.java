@@ -2,6 +2,7 @@ package freshmart.service;
 
 import freshmart.builder.OrderBuilder;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
 import freshmart.model.OrderLine;
 import freshmart.observer.OrderObserver;
@@ -9,6 +10,7 @@ import freshmart.observer.OrderObserver;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -61,10 +63,10 @@ public class OrderService {
         }
     }
 
-    public Order findOrder(String orderId) throws OrderException {
+    public Order findOrder(String orderId) throws FreshMartException {
         Order order = orders.get(orderId.trim().toUpperCase());
         if (order == null) {
-            throw new OrderException("No order with ID " + orderId.trim() + ".");
+            throw new FreshMartException("No order with ID " + orderId.trim() + ".");
         }
         return order;
     }
@@ -74,13 +76,13 @@ public class OrderService {
     }
 
     public List<Order> getOrdersFor(Customer customer) {
-        return history.getOrDefault(customer.getNic(), List.of());
+        return Collections.unmodifiableList(history.getOrDefault(customer.getNic(), List.of()));
     }
 
-    public void cancelOrder(Customer customer, String orderId) throws OrderException {
+    public void cancelOrder(Customer customer, String orderId) throws FreshMartException {
         Order order = findOrder(orderId);
         if (order.getCustomer() != customer) {
-            throw new OrderException("No order with ID " + orderId.trim() + " in your history.");
+            throw new FreshMartException("No order with ID " + orderId.trim() + " in your history.");
         }
         order.cancel();
         for (OrderLine line : order.getLines()) {
@@ -88,11 +90,11 @@ public class OrderService {
         }
     }
 
-    public void dispatchOrder(String orderId) throws OrderException {
+    public void dispatchOrder(String orderId) throws FreshMartException {
         findOrder(orderId).dispatch();
     }
 
-    public void deliverOrder(String orderId) throws OrderException {
+    public void deliverOrder(String orderId) throws FreshMartException {
         findOrder(orderId).deliver();
     }
 }

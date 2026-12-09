@@ -3,12 +3,12 @@ package freshmart.ui;
 import freshmart.builder.OrderBuilder;
 import freshmart.model.Category;
 import freshmart.model.Customer;
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
 import freshmart.model.Product;
 import freshmart.model.TimeSlot;
 import freshmart.service.BillingService;
 import freshmart.service.CustomerService;
-import freshmart.service.OrderException;
 import freshmart.service.OrderService;
 import freshmart.service.ProductCatalogue;
 
@@ -54,7 +54,7 @@ public class CustomerMenu extends Menu {
     }
 
     @Override
-    protected boolean handleOption(int option) throws OrderException {
+    protected boolean handleOption(int option) throws FreshMartException {
         switch (option) {
             case 1 -> Display.printAccount(customer);
             case 2 -> updateAccount();
@@ -72,7 +72,7 @@ public class CustomerMenu extends Menu {
         return true;
     }
 
-    private void updateAccount() throws OrderException {
+    private void updateAccount() throws FreshMartException {
         System.out.println("NIC " + customer.getNic() + " can't be changed. Press Enter to keep a value.");
         String name = input.readOptionalText("Full name [" + customer.getName() + "]: ");
         String contact = input.readOptionalText("Contact number [" + customer.getContact() + "]: ");
@@ -117,7 +117,7 @@ public class CustomerMenu extends Menu {
         Display.printProducts(found);
     }
 
-    private void placeOrder() throws OrderException {
+    private void placeOrder() throws FreshMartException {
         OrderBuilder builder = orderService.newBuilder().forCustomer(customer);
         System.out.println("Use Browse or Search to find product IDs. Press Enter on the ID when you are done.");
         while (true) {
@@ -156,16 +156,16 @@ public class CustomerMenu extends Menu {
         System.out.println("\nOrder " + order.getOrderId() + " placed. Use \"View invoice\" to see the final bill.");
     }
 
-    private void viewHistory() throws OrderException {
+    private void viewHistory() throws FreshMartException {
         List<Order> orders = orderService.getOrdersFor(customer);
         if (orders.isEmpty()) {
-            throw new OrderException("You have no orders yet.");
+            throw new FreshMartException("You have no orders yet.");
         }
         System.out.println();
         Display.printOrders(orders);
     }
 
-    private void cancelOrder() throws OrderException {
+    private void cancelOrder() throws FreshMartException {
         viewHistory();
         String orderId = input.readText("\nOrder ID to cancel: ");
         System.out.println();
@@ -173,15 +173,15 @@ public class CustomerMenu extends Menu {
         System.out.println("\nOrder " + orderId.toUpperCase() + " cancelled and its stock returned.");
     }
 
-    private void viewInvoice() throws OrderException {
+    private void viewInvoice() throws FreshMartException {
         viewHistory();
         String orderId = input.readText("\nOrder ID for the invoice: ");
         Order order = orderService.findOrder(orderId);
         if (order.getCustomer() != customer) {
-            throw new OrderException("No order with ID " + orderId + " in your history.");
+            throw new FreshMartException("No order with ID " + orderId + " in your history.");
         }
         if (!order.isBillable()) {
-            throw new OrderException("Order " + order.getOrderId() + " is " + order.getStatus()
+            throw new FreshMartException("Order " + order.getOrderId() + " is " + order.getStatus()
                     + ", so there is nothing to pay.");
         }
         Display.printInvoice(billingService.createInvoice(order));

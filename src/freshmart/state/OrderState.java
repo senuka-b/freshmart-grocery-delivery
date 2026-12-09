@@ -1,14 +1,14 @@
 package freshmart.state;
 
+import freshmart.model.FreshMartException;
 import freshmart.model.Order;
-import freshmart.service.OrderException;
 
 public interface OrderState {
-    void dispatch(Order order) throws OrderException;
+    void dispatch(Order order) throws FreshMartException;
 
-    void deliver(Order order) throws OrderException;
+    void deliver(Order order) throws FreshMartException;
 
-    void cancel(Order order) throws OrderException;
+    void cancel(Order order) throws FreshMartException;
 
     String getStatusName();
 

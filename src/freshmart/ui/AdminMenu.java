@@ -1,9 +1,9 @@
 package freshmart.ui;
 
 import freshmart.model.Category;
+import freshmart.model.FreshMartException;
 import freshmart.model.Product;
 import freshmart.model.StockStatus;
-import freshmart.service.OrderException;
 import freshmart.service.OrderService;
 import freshmart.service.ProductCatalogue;
 import freshmart.util.Money;
@@ -40,7 +40,7 @@ public class AdminMenu extends Menu {
     }
 
     @Override
-    protected boolean handleOption(int option) throws OrderException {
+    protected boolean handleOption(int option) throws FreshMartException {
         switch (option) {
             case 1 -> addProduct();
             case 2 -> updateProduct();
@@ -58,7 +58,7 @@ public class AdminMenu extends Menu {
         return true;
     }
 
-    private void addProduct() throws OrderException {
+    private void addProduct() throws FreshMartException {
         String name = input.readText("Product name: ");
         Category category = chooseCategory("Category");
         BigDecimal price = input.readPrice("Unit price (LKR): ");
@@ -69,7 +69,7 @@ public class AdminMenu extends Menu {
                 + product.getStockStatus().getDisplayName() + ").");
     }
 
-    private void updateProduct() throws OrderException {
+    private void updateProduct() throws FreshMartException {
         Product product = askProduct("Product ID to update: ");
         System.out.println("Current: " + product.getName() + ", " + product.getCategory().getDisplayName()
                 + ", " + Money.format(product.getUnitPrice()));
@@ -85,7 +85,7 @@ public class AdminMenu extends Menu {
                 + product.getCategory().getDisplayName() + ", " + Money.format(product.getUnitPrice()));
     }
 
-    private void removeProduct() throws OrderException {
+    private void removeProduct() throws FreshMartException {
         Product product = askProduct("Product ID to remove: ");
         if (input.confirm("Remove " + product.getName() + "?")) {
             catalogue.remove(product.getProductId());
@@ -95,7 +95,7 @@ public class AdminMenu extends Menu {
         }
     }
 
-    private void updateStock() throws OrderException {
+    private void updateStock() throws FreshMartException {
         Product product = askProduct("Product ID: ");
         System.out.println("Current stock: " + product.getStockQuantity() + " ("
                 + product.getStockStatus().getDisplayName() + ")");
@@ -106,7 +106,7 @@ public class AdminMenu extends Menu {
                 + before.getDisplayName() + " -> " + product.getStockStatus().getDisplayName());
     }
 
-    private void setStatus() throws OrderException {
+    private void setStatus() throws FreshMartException {
         Product product = askProduct("Product ID: ");
         System.out.println("Current status: " + product.getStockStatus().getDisplayName());
         StockStatus[] statuses = StockStatus.values();
@@ -119,31 +119,31 @@ public class AdminMenu extends Menu {
                 + product.getStockStatus().getDisplayName() + ".");
     }
 
-    private void viewOrders() throws OrderException {
+    private void viewOrders() throws FreshMartException {
         if (orderService.getAllOrders().isEmpty()) {
-            throw new OrderException("There are no orders yet.");
+            throw new FreshMartException("There are no orders yet.");
         }
         System.out.println();
         Display.printOrders(orderService.getAllOrders());
     }
 
-    private void dispatchOrder() throws OrderException {
+    private void dispatchOrder() throws FreshMartException {
         String orderId = input.readText("Order ID to dispatch: ");
         System.out.println();
         orderService.dispatchOrder(orderId);
     }
 
-    private void deliverOrder() throws OrderException {
+    private void deliverOrder() throws FreshMartException {
         String orderId = input.readText("Order ID to mark as delivered: ");
         System.out.println();
         orderService.deliverOrder(orderId);
     }
 
-    private Product askProduct(String prompt) throws OrderException {
+    private Product askProduct(String prompt) throws FreshMartException {
         String productId = input.readText(prompt);
         Product product = catalogue.searchById(productId);
         if (product == null) {
-            throw new OrderException("No product with ID " + productId + ".");
+            throw new FreshMartException("No product with ID " + productId + ".");
         }
         return product;
     }

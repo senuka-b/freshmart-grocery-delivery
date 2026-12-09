@@ -5,6 +5,7 @@ import freshmart.util.Money;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 
 public class DeliveryFeeDecorator extends BillDecorator {
     private final BigDecimal fee;
@@ -15,11 +16,11 @@ public class DeliveryFeeDecorator extends BillDecorator {
         // one delivery per order, so the highest fee among the categories is charged
         BigDecimal highest = BigDecimal.ZERO;
         Category highestCategory = null;
-        for (Category category : inner.getCategoryAmounts().keySet()) {
-            BigDecimal categoryFee = category.getPricing().getDeliveryFee();
+        for (Map.Entry<Category, BigDecimal> entry : inner.getCategoryAmounts().entrySet()) {
+            BigDecimal categoryFee = entry.getKey().getPricing().deliveryFeeFor(entry.getValue());
             if (highestCategory == null || categoryFee.compareTo(highest) > 0) {
                 highest = categoryFee;
-                highestCategory = category;
+                highestCategory = entry.getKey();
             }
         }
         this.fee = Money.round(highest);
